@@ -1,6 +1,7 @@
 import {
   aws_s3 as s3,
   aws_kms as kms,
+  aws_budgets as budgets,
   aws_cloudwatch as cloudwatch,
   Aspects,
   App,
@@ -71,6 +72,17 @@ describe('Tagging Aspects', () => {
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
       Tags: [{ Key: 'Environment', Value: 'Test' }],
+    });
+  });
+
+  test('ApplyTags aspect applies tags to Budgets', () => {
+    Aspects.of(stack).add(new ApplyTags({ Environment: 'Test' }));
+    new budgets.CfnBudget(stack, 'TestBudget', {
+      budget: { budgetType: 'COST', timeUnit: 'MONTHLY', budgetLimit: { amount: 1, unit: 'USD' } },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Budgets::Budget', {
+      ResourceTags: [{ Key: 'Environment', Value: 'Test' }],
     });
   });
 

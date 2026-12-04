@@ -25,7 +25,7 @@
     },
     {
       "name": "commit-and-tag-version",
-      "version": "^12",
+      "version": "^13",
       "type": "build"
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "name": "aws-cdk-lib",
-      "version": "^2.267.0",
+      "version": "^2.275.0",
       "type": "peer"
     },
     {

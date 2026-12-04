@@ -2,7 +2,7 @@ import { awscdk, javascript } from 'projen';
 const project = new awscdk.AwsCdkConstructLibrary({
   author: 'Renovo Solutions',
   authorAddress: 'webmaster+cdk@renovo1.com',
-  cdkVersion: '2.267.0',
+  cdkVersion: '2.275.0',
   cdkCliVersion: '2.1129.0',
   constructsVersion: '10.6.0',
   addPackageManagerToDevEngines: false,
