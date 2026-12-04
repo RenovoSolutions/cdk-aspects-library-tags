@@ -1,6 +1,8 @@
 import {
   aws_s3 as s3,
   aws_kms as kms,
+  aws_budgets as budgets,
+  aws_cloudwatch as cloudwatch,
   Aspects,
   App,
   Stack,
@@ -60,6 +62,30 @@ describe('Tagging Aspects', () => {
     });
   });
 
+  test('ApplyTags aspect applies tags to ITaggableV2 resources', () => {
+    Aspects.of(stack).add(new ApplyTags({ Environment: 'Test' }));
+    new cloudwatch.Alarm(stack, 'TestAlarm', {
+      metric: new cloudwatch.Metric({ namespace: 'N', metricName: 'M' }),
+      threshold: 1,
+      evaluationPeriods: 1,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+      Tags: [{ Key: 'Environment', Value: 'Test' }],
+    });
+  });
+
+  test('ApplyTags aspect applies tags to Budgets', () => {
+    Aspects.of(stack).add(new ApplyTags({ Environment: 'Test' }));
+    new budgets.CfnBudget(stack, 'TestBudget', {
+      budget: { budgetType: 'COST', timeUnit: 'MONTHLY', budgetLimit: { amount: 1, unit: 'USD' } },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::Budgets::Budget', {
+      ResourceTags: [{ Key: 'Environment', Value: 'Test' }],
+    });
+  });
+
   test('ApplyKmsTags aspect applies KMS-specific tags', () => {
     Aspects.of(stack).add(new ApplyKmsTags());
 
@@ -80,6 +106,21 @@ describe('Tagging Aspects', () => {
     template.hasResourceProperties('AWS::KMS::Key', {
       Tags: Match.arrayWith([
         { Key: 'cfn:logical-id', Value: Match.stringLikeRegexp('TestKey') },
+      ]),
+    });
+  });
+
+  test('ApplyKmsTags aspect applies KMS-specific tags to replica keys', () => {
+    Aspects.of(stack).add(new ApplyKmsTags());
+    new kms.CfnReplicaKey(stack, 'TestReplicaKey', {
+      keyPolicy: {},
+      primaryKeyArn: 'arn:aws:kms:us-east-1:111111111111:key/abc',
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::KMS::ReplicaKey', {
+      Tags: Match.arrayWith([
+        { Key: 'cfn:logical-id', Value: Match.stringLikeRegexp('TestReplicaKey') },
+        { Key: 'cfn:stack-name', Value: 'TestStack' },
       ]),
     });
   });

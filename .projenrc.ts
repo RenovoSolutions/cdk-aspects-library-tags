@@ -2,10 +2,30 @@ import { awscdk, javascript } from 'projen';
 const project = new awscdk.AwsCdkConstructLibrary({
   author: 'Renovo Solutions',
   authorAddress: 'webmaster+cdk@renovo1.com',
-  cdkVersion: '2.208.0',
+  cdkVersion: '2.275.0',
+  cdkCliVersion: '2.1129.0',
+  constructsVersion: '10.6.0',
+  addPackageManagerToDevEngines: false,
+  tsconfig: {
+    compilerOptions: {
+      types: ['node', 'jest'],
+    },
+  },
+  tsconfigDev: {
+    compilerOptions: {
+      isolatedModules: true,
+      sourceMap: false,
+    },
+  },
+  pnpmOptions: {
+    workspaceYamlOptions: {
+      minimumReleaseAgeExclude: ['@renovolive/*', '@renovosolutions/*'],
+    },
+  },
   defaultReleaseBranch: 'master',
-  jsiiVersion: '~5.8.0',
+  jsiiVersion: '~6.0',
   name: '@renovosolutions/cdk-aspects-library-tags',
+  packageManager: javascript.NodePackageManager.PNPM,
   description: 'A library of CDK aspects for tagging AWS resources',
   projenrcTs: true,
   repositoryUrl: 'https://github.com/RenovoSolutions/cdk-aspects-library-tags.git',
@@ -39,10 +59,6 @@ const project = new awscdk.AwsCdkConstructLibrary({
     distName: 'renovosolutions.aws-cdk-aspects-tags',
     module: 'renovosolutions_aspects_tags',
   },
-  publishToNuget: {
-    dotNetNamespace: 'renovosolutions',
-    packageId: 'Renovo.AWSCDK.AspectsTags',
-  },
 });
 
 new javascript.UpgradeDependencies(project, {
@@ -57,5 +73,17 @@ new javascript.UpgradeDependencies(project, {
 // Ignore the release workflow file so it's not committed to git
 project.gitignore.exclude('!/.github/workflows/release.yml');
 project.gitignore.addPatterns('.github/workflows/release.yml');
+
+project.eslint?.addRules({
+  '@typescript-eslint/no-unused-vars': ['error', {
+    argsIgnorePattern: '^_',
+    varsIgnorePattern: '^_',
+    caughtErrorsIgnorePattern: '^_',
+  }],
+});
+
+project.package.file.addDeletionOverride('packageManager');
+
+project.testTask.env('CDK_VALIDATION', 'false');
 
 project.synth();
