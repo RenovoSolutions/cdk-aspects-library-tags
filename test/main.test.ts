@@ -1,6 +1,7 @@
 import {
   aws_s3 as s3,
   aws_kms as kms,
+  aws_cloudwatch as cloudwatch,
   Aspects,
   App,
   Stack,
@@ -57,6 +58,19 @@ describe('Tagging Aspects', () => {
       Tags: Match.arrayWith([
         { Key: 'Project', Value: 'CDK' },
       ]),
+    });
+  });
+
+  test('ApplyTags aspect applies tags to ITaggableV2 resources', () => {
+    Aspects.of(stack).add(new ApplyTags({ Environment: 'Test' }));
+    new cloudwatch.Alarm(stack, 'TestAlarm', {
+      metric: new cloudwatch.Metric({ namespace: 'N', metricName: 'M' }),
+      threshold: 1,
+      evaluationPeriods: 1,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+      Tags: [{ Key: 'Environment', Value: 'Test' }],
     });
   });
 

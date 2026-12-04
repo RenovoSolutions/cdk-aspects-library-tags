@@ -28,10 +28,11 @@ export class ApplyTags implements IAspect {
    * @param node - the construct to visit.
    */
   visit(node: IConstruct) {
-    if (TagManager.isTaggable(node)) {
-      Object.entries(this.tags).forEach(([key, value]) => {
-        node.tags.setTag(key, value);
-      });
-    }
+    const tagManager = TagManager.isTaggable(node)
+      ? node.tags
+      : TagManager.isTaggableV2(node)
+        ? node.cdkTagManager
+        : undefined;
+    Object.entries(this.tags).forEach(([key, value]) => tagManager?.setTag(key, value));
   }
 }
