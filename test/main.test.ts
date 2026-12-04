@@ -110,6 +110,21 @@ describe('Tagging Aspects', () => {
     });
   });
 
+  test('ApplyKmsTags aspect applies KMS-specific tags to replica keys', () => {
+    Aspects.of(stack).add(new ApplyKmsTags());
+    new kms.CfnReplicaKey(stack, 'TestReplicaKey', {
+      keyPolicy: {},
+      primaryKeyArn: 'arn:aws:kms:us-east-1:111111111111:key/abc',
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::KMS::ReplicaKey', {
+      Tags: Match.arrayWith([
+        { Key: 'cfn:logical-id', Value: Match.stringLikeRegexp('TestReplicaKey') },
+        { Key: 'cfn:stack-name', Value: 'TestStack' },
+      ]),
+    });
+  });
+
   test('Use both aspects together', () => {
     const tags = { Environment: 'Test', Project: 'CDK' };
     Aspects.of(stack).add(new ApplyTags(tags));

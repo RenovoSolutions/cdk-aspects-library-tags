@@ -8,7 +8,7 @@
 
 - *Implements:* aws-cdk-lib.IAspect
 
-An aspect that applies CloudFormation tags to all KMS keys in the given scope.
+An aspect that applies CloudFormation tags to all KMS keys and replica keys in the given scope.
 
 This is useful because KMS keys are not automatically tagged by CloudFormation,
 which makes them hard to track and manage.
@@ -30,7 +30,7 @@ new ApplyKmsTags()
 
 | **Name** | **Description** |
 | --- | --- |
-| <code><a href="#@renovosolutions/cdk-aspects-library-tags.ApplyKmsTags.visit">visit</a></code> | Visits each construct in the scope and applies the tags if the construct is a KMS key. |
+| <code><a href="#@renovosolutions/cdk-aspects-library-tags.ApplyKmsTags.visit">visit</a></code> | Visits each construct in the scope and applies the tags if the construct is a KMS key or replica key. |
 
 ---
 
@@ -40,7 +40,7 @@ new ApplyKmsTags()
 public visit(node: IConstruct): void
 ```
 
-Visits each construct in the scope and applies the tags if the construct is a KMS key.
+Visits each construct in the scope and applies the tags if the construct is a KMS key or replica key.
 
 ###### `node`<sup>Required</sup> <a name="node" id="@renovosolutions/cdk-aspects-library-tags.ApplyKmsTags.visit.parameter.node"></a>
 

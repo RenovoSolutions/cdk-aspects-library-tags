@@ -121,8 +121,8 @@ Aspects.Of(stack).Add(new ApplyKmsTags());
 
 The aspects in this library work at different scopes:
 
-- **ApplyTags**: Applies to all resources that implement the `ITaggable` interface (most AWS resources)
-- **ApplyKmsTags**: Applies specifically to `AWS::KMS::Key` resources
+- **ApplyTags**: Applies to all resources that implement the `ITaggable` or `ITaggableV2` interface (most AWS resources). Tags set explicitly on a resource, including with `Tags.of(...).add`, take precedence over tags from this aspect.
+- **ApplyKmsTags**: Applies specifically to `AWS::KMS::Key` and `AWS::KMS::ReplicaKey` resources
 
 You can apply these aspects at any level in your CDK hierarchy:
 
