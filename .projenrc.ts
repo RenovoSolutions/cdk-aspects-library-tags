@@ -6,6 +6,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   defaultReleaseBranch: 'master',
   jsiiVersion: '~5.8.0',
   name: '@renovosolutions/cdk-aspects-library-tags',
+  packageManager: javascript.NodePackageManager.PNPM,
   description: 'A library of CDK aspects for tagging AWS resources',
   projenrcTs: true,
   repositoryUrl: 'https://github.com/RenovoSolutions/cdk-aspects-library-tags.git',
